@@ -1,0 +1,6 @@
+target,model,c_index
+Stomach,Colorectal forest (transfer),0.646
+Stomach,Colorectal Cox (transfer),0.655
+Stomach,"Stomach forest, out-of-fold (within-cohort benchmark)",0.648
+Colorectal,Stomach forest (transfer),0.763
+Colorectal,"Colorectal forest, out-of-fold (within-cohort benchmark)",0.76
