@@ -6,13 +6,14 @@ Supervisor: Dr Sudip Mondal
 MSc Health Data Science, University of Birmingham
 =============================================================
 
-Both random_survival_forest.py and rsf_shap.py import from here so they encode the
-feature set the *same* way. If they diverged, the SHAP explanation would describe a
-different representation than the forest was trained on, and the two figures would
-not agree. Keeping one encoder is the whole point of this module.
+Thesis_rsf_v3_final.ipynb imports from here so the random survival forest and its SHAP
+explanation encode the feature set the *same* way. If they diverged, the SHAP
+explanation would describe a different representation than the forest was trained
+on, and the two figures would not agree. Keeping one encoder is the whole point of
+this module.
 
-ENVIRONMENT: the thesis_rsf env (scikit-survival). Run the two scripts from the
-project root (Thesis/) so the relative paths resolve.
+ENVIRONMENT: the thesis_rsf_final env (scikit-survival). Run the notebook from
+the project root so the relative paths resolve.
 
 FEATURE SET (expanded clinical, matches the clean CSVs written by kernel 1):
   age, gender, overall stage, T stage, N stage, M stage, prior malignancy,
@@ -22,9 +23,9 @@ Encoding: one integer column per variable (not one-hot), so the forest gives one
 importance value per clinical variable and the SHAP beeswarm has one row per
 variable. Ordered variables (stage, T, N, M, residual, treatment) get a meaningful
 ordinal code; 'Unknown' is kept separable at -1 so the forest can split it out
-rather than treating it as a real level. The genuinely nominal variables (race,
-ethnicity, prior malignancy) are given fixed integer codes - a mild abuse for a
-tree, acceptable at this low cardinality, and noted in the write-up.
+rather than treating it as a real level. The genuinely nominal variables (race, ethnicity and prior malignancy) retain
+fixed integer codes to match the reported model. Their arbitrary ordering is a
+documented limitation and should not be interpreted as a numeric scale.
 
 Complete-case is on age + overall stage, exactly as the Cox model in kernel 1, so
 n matches (426 / 153 / 393). Every other variable carries an 'Unknown' level, so no
@@ -37,9 +38,9 @@ import pandas as pd
 from sksurv.util import Surv
 
 # --- paths (relative, run from Thesis/ root) --------------------------------
-CLEAN_DIR   = 'Clean'
-FIGURE_DIR  = 'Figures'
-RESULTS_DIR = 'Results'
+CLEAN_DIR   = 'Clean_final'
+FIGURE_DIR  = 'Figures_final'
+RESULTS_DIR = 'Results_final'
 
 # --- labels and house colours -----------------------------------------------
 COLOURS = {'coad': '#1E6091', 'read': '#2A9D8F', 'stad': '#E63946'}
@@ -71,7 +72,7 @@ ENCODINGS = {
     'ethnicity':         {'Non-Hispanic': 0, 'Hispanic': 1, 'Unknown': -1},
 }
 
-# --- matched Cox design (mirrors kernel 1's survival_analysis.py) ------------
+# --- matched Cox design (mirrors the Cox model built in Main2_v3_final.ipynb) ------
 # Used only by the forest script, to score a Cox model on the same CV folds as the
 # forest (a fair out-of-sample comparison). T/N/M are excluded (collinear with
 # overall stage); prior_treatment is excluded (near-constant). One-hot, reference
@@ -148,7 +149,7 @@ def load_clean():
 
 
 def read_cox_cindex():
-    """cohort key -> Cox C-index, read from Results/cox_cindex_summary.csv (written
+    """cohort key -> Cox C-index, read from Results_final/cox_cindex_summary.csv (written
     by kernel 1). This is the lifelines apparent (in-sample) value reported in the
     main analysis; the forest figure shows it for reference. Returns {} if the file
     is not there yet, in which case the reference bar is simply omitted."""

@@ -1,4 +1,4 @@
-covariate,HR_colorectal,HR_stomach,interaction_p,invariant
+covariate,HR_colorectal,HR_stomach,interaction_p,no_detectable_interaction
 Age (per year),1.04,1.024,0.4578,yes
 Male vs Female,0.882,1.01,0.8146,yes
 Stage (per level),2.225,1.659,0.1029,yes

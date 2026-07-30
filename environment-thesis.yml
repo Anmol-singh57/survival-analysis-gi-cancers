@@ -1,16 +1,21 @@
-# Environment for Kaplan-Meier and Cox regression.
-# lifelines 0.27.8 requires scipy<1.12, hence a dedicated environment.
-name: thesis
+# Pinned reproduction environment. Analysis-package versions match the
+# successfully verified Main2_v3_final.ipynb run on 30 July 2026.
+name: thesis_final
 channels:
   - conda-forge
 dependencies:
-  - python=3.10
-  - pip
-  - numpy
-  - pandas
-  - scipy<1.12
-  - matplotlib
-  - seaborn
-  - jupyter
+  - python=3.10.20
+  - pip=26.1.2
   - pip:
+      - numpy==1.26.4
+      - pandas==2.3.3
+      - scipy==1.11.4
+      - matplotlib==3.10.9
+      - seaborn==0.13.2
       - lifelines==0.27.8
+      - scikit-learn==1.7.2
+      - jupyter==1.1.1
+      - notebook==7.6.0
+      - nbconvert==7.17.1
+      - nbformat==5.10.4
+      - ipykernel==7.3.0

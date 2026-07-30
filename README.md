@@ -1,113 +1,115 @@
 # Survival Analysis of Colorectal and Stomach Cancers
 
-A comparative study using TCGA clinical data.
+A comparative MSc Health Data Science study using open-access TCGA clinical data
+for colon (COAD), rectal (READ) and stomach (STAD) cancer.
 
-![Python](https://img.shields.io/badge/python-3.10-blue) ![License](https://img.shields.io/badge/license-MIT-green)
-
-MSc Health Data Science dissertation project. A full survival analysis pipeline (Kaplan-Meier, penalised Cox regression, random survival forest with SHAP, and cross-cancer transfer learning) applied to three gastrointestinal cancer cohorts in The Cancer Genome Atlas (TCGA): colon (COAD), rectum (READ) and stomach (STAD). The central question is not only what predicts survival in each cancer, but which predictors behave the same way across cancers, and whether a model trained on one cancer transfers to another, in both directions.
-
-## Key results
-
-Cohorts (after deduplication to one record per patient and exclusion of records with missing survival time):
+## Main results
 
 | Cohort | Patients | Deaths | Observed death proportion | Median KM survival |
-| --- | --- | --- | --- | --- |
+| --- | ---: | ---: | ---: | ---: |
 | COAD (colon) | 437 | 95 | 21.7% | 2,821 days |
 | READ (rectum) | 161 | 27 | 16.8% | 1,741 days |
 | STAD (stomach) | 412 | 168 | 40.8% | 881 days |
 
-The "observed death proportion" is the share of analysed patients recorded as having died; because follow-up is censored it is not an incidence rate.
+The observed death proportion is the share of analysed patients recorded as having
+died; censoring means it is not an incidence rate.
 
-Discrimination (concordance index):
+- Stage was the most consistent prognostic variable. Adjusted demographic estimates
+  were imprecise or unreliable where subgroup counts were sparse.
+- Four prespecified covariate-by-cancer interaction tests found no detectable effect
+  heterogeneity (age p=0.46, sex p=0.81, ordinal stage p=0.10 and residual disease
+  p=0.48). Non-significance does not establish equivalence, invariance or causality.
+- A colorectal-trained random survival forest had a C-index of 0.646 in stomach,
+  compared with a 0.648 pooled out-of-fold stomach benchmark. The reverse point
+  estimates were 0.763 and 0.760. Uncertainty in these differences was not estimated.
+- The transferred Cox point estimate was 0.655. The transferred forest had an
+  integrated Brier score of 0.192 and mean time-dependent AUC of 0.671 in stomach.
+  The Brier score measures overall prediction error; absolute-risk calibration was
+  not assessed.
 
-| Model | COAD | READ | STAD |
-| --- | --- | --- | --- |
-| Penalised Cox (in-sample) | 0.76 | 0.83 | 0.70 |
-| Random survival forest (5-fold CV) | 0.76 | 0.66 | 0.65 |
-
-### Headline findings
-
-- **Stage is the dominant predictor** of survival across all three cancers, at every level of the pipeline (log-rank, Cox, permutation importance, SHAP). Residual disease after surgery is the second most consistent signal. Demographic variables carry no reliable prognostic signal after adjustment.
-- **No detectable difference in predictor effects.** Testing each predictor for a difference in effect between colorectal and stomach, all four covariate-by-cancer interaction tests are non-significant (age p = 0.46, residual disease p = 0.48, sex p = 0.81, stage p = 0.10). These tests do not establish equivalence, but the results are consistent with a shared prognostic structure.
-- **Cross-cancer transfer works, in both directions.** A random survival forest trained only on colorectal patients, and never shown a stomach patient, scores a concordance index of 0.646 on stomach against a within-stomach benchmark of 0.648; run in reverse, a stomach-trained forest scores 0.763 on colorectal against a within-colorectal benchmark of 0.760. Transfer therefore reaches the within-cohort benchmark in each direction. A Cox model transferred in place of the forest performs almost identically (0.655 against 0.646), so the result is not specific to the forest. Splitting stomach patients by their colorectal-predicted risk separates survival sharply (log-rank p = 1.54e-7; integrated Brier score 0.192; mean time-dependent AUC 0.671, corroborated by time-dependent ROC-AUCs of 0.658, 0.674 and 0.678 at one, two and three years).
-- **What does not transfer is absolute risk.** After adjusting for age, stage and sex, colon has a hazard ratio of 0.36 versus stomach (95% CI 0.27 to 0.47), so stomach is roughly three times worse stage-for-stage. Later-stage diagnosis alone cannot explain this, though residual confounding cannot be excluded. This is why discrimination transfers but calibration does not: the risk ordering is shared across cancers, but the absolute level is not. The concordance index is only comparable within a target cohort, not between cohorts, so each transfer direction is judged against its own within-cohort benchmark.
-
-## Methods
-
-Each cancer is analysed independently before any cross-cancer comparison is made. The pipeline runs in the following order:
-
-1. Exploratory data analysis of observed times, age, sex and stage distributions.
-2. Kaplan-Meier estimation with log-rank tests, stratified by stage, sex and age group.
-3. Penalised (ridge) Cox proportional hazards regression on an eight-variable clinical subset.
-4. Random survival forest on the full eleven-variable set (including T, N and M stage), evaluated by five-fold cross-validation, with permutation importance and SHAP explanations.
-5. Cross-cancer analyses: an adjusted between-cancer comparison; transfer of a colorectal-trained forest to stomach, with ROC-AUC, a method comparison, and the reverse direction against each cohort's own within-cohort benchmark; and an invariance-style test of which predictors keep the same effect across cancers.
-
-## Repository structure
+## Final reproducibility files
 
 ```
-.
-├── README.md
-├── LICENSE
-├── .gitignore
-├── environment-thesis.yml         # conda env for KM + Cox (lifelines, scipy<1.12)
-├── environment-thesis_rsf.yml     # conda env for RSF + SHAP + transfer (scikit-survival, shap)
-├── rsf_common.py                  # shared feature definitions and encoders, imported by Thesis_rsf_v3.ipynb
-├── Clean/                         # cleaned, analysis-ready per-patient data (committed)
-├── Figures/                       # generated figures (all figures in the report; committed)
-├── Results/                       # generated result tables (committed)
-├── Notebooks/
-│   ├── Main2_v3.ipynb             # EDA, Kaplan-Meier, Cox        (thesis env)
-│   └── Thesis_rsf_v3.ipynb        # random survival forest, SHAP, cross-cancer transfer (thesis_rsf env)
-└── report/
-    ├── Thesis_v4.pdf                                 # dissertation
-    ├── Thesis_v4.docx                                # dissertation (editable source)
-    ├── Survival_Analysis_of_Colorectal_V2.pptx      # presentation slides
-    └── Survival_Analysis_Supplementary_Slides.pptx  # supplementary slides (backup detail)
+README_final.md
+environment-thesis_final.yml
+environment-thesis_rsf_final.yml
+rsf_common_final.py
+Clean/                              # committed analysis-ready input
+Clean_final/                        # data used by the verified final run
+Figures_final/                      # figures regenerated by the final notebooks
+Results_final/                      # tables regenerated by the final notebooks
+Notebooks/
+  Main2_v3_final.ipynb
+  Main2_v3_final.html
+  Thesis_rsf_v3_final.ipynb
+  Thesis_rsf_v3_final.html
+report/
+  Thesis_v4_final.pdf
+  Thesis_v4_final.docx
+  AI_Use_Commentary_final.pdf
+  AI_Use_Commentary_final.docx
 ```
 
-`Clean/`, `Figures/` and `Results/` are all kept under version control, so the analysis can be read and re-run without the raw download. Running the two notebooks regenerates every figure and table reported in the dissertation into `Figures/` and `Results/`.
+The two `.ipynb` files contain saved execution counts and outputs. Their
+single-file HTML exports embed the displayed figures. The final notebooks write
+only to directories ending in `_final`, leaving the earlier analysis artifacts
+unchanged.
 
-## Data
+## Data and preprocessing
 
-All clinical data come from TCGA via the NCI Genomic Data Commons (GDC) portal, portal.gdc.cancer.gov. Only clinical data are used (not genomic or imaging), and TCGA clinical data are open-access.
+The clinical data come from the NCI Genomic Data Commons TCGA projects
+TCGA-COAD, TCGA-READ and TCGA-STAD. Raw GDC TSV files are not redistributed.
+The cleaned CSVs use pseudonymous `patient_...` labels and contain no direct
+identifiers.
+If `Coad/clinical.tsv`, `Read/clinical.tsv` and `Stad/clinical.tsv` are all
+available, `Main2_v3_final.ipynb` repeats preprocessing and writes one record per
+patient to `Clean_final/`. Otherwise it reads the committed analysis-ready files
+from `Clean/`, copies the selected columns to `Clean_final/`, and continues
+end-to-end.
 
-Raw GDC downloads (.tsv) are not redistributed in this repository (see `.gitignore`); to reproduce the preprocessing from scratch, download the clinical files for projects TCGA-COAD, TCGA-READ and TCGA-STAD from the GDC portal and place them in `Coad/`, `Read/` and `Stad/` as `clinical.tsv`. The cleaned, analysis-ready data in `Clean/` and all results are included, so the analysis runs end-to-end without the raw files: if the raw TSVs are absent, `Main2_v3.ipynb` automatically falls back to the committed `Clean/` files.
+## Reproduce the final run
 
-**Note on preprocessing:** the GDC clinical file stores one row per diagnosis-and-follow-up combination, so the pipeline first collapses to one record per patient (keyed on the case identifier) before any analysis. This step is essential; treating rows as patients inflates each cohort roughly threefold.
-
-## Environment setup
-
-Two conda environments are used because the Cox and forest stacks have an incompatible dependency (lifelines requires scipy<1.12, which conflicts with scikit-survival).
+Create the two pinned environments:
 
 ```bash
-# KM and Cox
-conda env create -f environment-thesis.yml
-conda activate thesis
-
-# Random survival forest, SHAP and transfer
-conda env create -f environment-thesis_rsf.yml
-conda activate thesis_rsf
+conda env create -f environment-thesis_final.yml
+conda env create -f environment-thesis_rsf_final.yml
 ```
 
-## Reproducing the analysis
-
-Run the two notebooks in `Notebooks/` in order:
-
-1. `Main2_v3.ipynb` (exploratory analysis, Kaplan-Meier, Cox) runs in the `thesis` environment. It writes the cleaned per-patient data and the Cox outputs, or, if the raw TSVs are absent, reads the committed `Clean/` files.
-2. `Thesis_rsf_v3.ipynb` (random survival forest, SHAP, cross-cancer transfer) runs in the `thesis_rsf` environment and reads the cleaned files, so run `Main2_v3.ipynb` first. It imports shared feature definitions and encoders from `rsf_common.py`, which sits at the repository root.
-
-Each notebook opens with a setup cell that locates the project root and adds it to the import path, so both run correctly whether launched from the repository root or from `Notebooks/`. Figures are written to `Figures/` and result tables to `Results/`; both match the values reported in the dissertation, including the corrected cross-cancer Cox transfer (concordance index 0.655 on stomach). To render a full run to HTML for the record, execute a notebook and export it, for example:
+Register their kernels once:
 
 ```bash
-jupyter nbconvert --to html --execute Notebooks/Main2_v3.ipynb
-jupyter nbconvert --to html --execute Notebooks/Thesis_rsf_v3.ipynb
+conda run -n thesis_final python -m ipykernel install --user --name thesis_final --display-name "Python (thesis_final)"
+conda run -n thesis_rsf_final python -m ipykernel install --user --name thesis_rsf_final --display-name "Python (thesis_rsf_final)"
 ```
 
-## Report and presentation
+Execute and export the notebooks in this order:
 
-The dissertation (`Thesis_v4.pdf`), the presentation slides and a supplementary slide deck (backup detail for questions) are in `report/`.
+```bash
+conda run -n thesis_final jupyter nbconvert --to notebook --execute --inplace Notebooks/Main2_v3_final.ipynb
+conda run -n thesis_final jupyter nbconvert --to html Notebooks/Main2_v3_final.ipynb --output Main2_v3_final.html --output-dir Notebooks
+conda run -n thesis_rsf_final jupyter nbconvert --to notebook --execute --inplace Notebooks/Thesis_rsf_v3_final.ipynb
+conda run -n thesis_rsf_final jupyter nbconvert --to html Notebooks/Thesis_rsf_v3_final.ipynb --output Thesis_rsf_v3_final.html --output-dir Notebooks
+```
+
+Run the main notebook first because the forest notebook reads `Clean_final/` and
+the Cox C-index table in `Results_final/`. Random seeds, folds, forest parameters,
+SHAP sample sizes and preprocessing choices are visible in the notebooks.
+
+## Analysis outline
+
+1. Collapse raw clinical records to one record per patient, or load the committed
+   cleaned data.
+2. Perform exploratory analysis and Kaplan-Meier/log-rank comparisons.
+3. Fit ridge-penalised Cox models and check proportional-hazards assumptions.
+4. Evaluate random survival forests and matched Cox models with five-fold
+   cross-validation.
+5. Calculate permutation importance and model-agnostic SHAP explanations.
+6. Compare adjusted hazards, interaction terms and cross-cancer prediction.
 
 ## Author
 
-Anmol Singh — MSc Health Data Science, University of Birmingham
+Anmol Singh - MSc Health Data Science, University of Birmingham  
 Supervisor: Dr Sudip Mondal
+
+Repository: <https://github.com/Anmol-singh57/survival-analysis-gi-cancers>
