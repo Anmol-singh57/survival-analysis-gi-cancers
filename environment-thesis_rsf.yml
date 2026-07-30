@@ -1,5 +1,5 @@
 # Pinned reproduction environment. Analysis-package versions match the
-# successfully verified Thesis_rsf_v3_final.ipynb run on 30 July 2026.
+# successfully verified Thesis_rsf.ipynb run on 30 July 2026.
 name: thesis_rsf_final
 channels:
   - conda-forge

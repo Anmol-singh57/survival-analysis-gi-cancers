@@ -1,5 +1,5 @@
 # Pinned reproduction environment. Analysis-package versions match the
-# successfully verified Main2_v3_final.ipynb run on 30 July 2026.
+# successfully verified Thesis.ipynb run on 30 July 2026.
 name: thesis_final
 channels:
   - conda-forge
