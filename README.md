@@ -44,8 +44,10 @@ Notebooks/
   Thesis_rsf.ipynb
   Thesis_rsf.html
 report/
-  Thesis.pdf
+  Thesis.pdf                         # dissertation (submitted)
   Thesis.docx
+  AI_Use_Commentary.pdf              # standalone GenAI-use statement (submitted alongside)
+  AI_Use_Commentary.docx
   Survival_Analysis_of_Colorectal.pptx
   Survival_Analysis_Supplementary_Slides.pptx
 ```
