@@ -43,6 +43,9 @@ Notebooks/
   Thesis.html
   Thesis_rsf.ipynb
   Thesis_rsf.html
+R/
+  km_curves.R                      # Kaplan-Meier and log-rank analysis in R
+  km_curves.png                    # figure drawn by km_curves.R
 report/
   Thesis.pdf                         # dissertation (submitted)
   Thesis.docx
@@ -98,6 +101,29 @@ conda run -n thesis_rsf_final jupyter nbconvert --to html Notebooks/Thesis_rsf.i
 Run the main notebook first because the forest notebook reads `Clean_final/` and
 the Cox C-index table in `Results_final/`. Random seeds, folds, forest parameters,
 SHAP sample sizes and preprocessing choices are visible in the notebooks.
+
+## Kaplan-Meier analysis in R
+
+`R/km_curves.R` repeats the overall Kaplan-Meier curves and the log-rank tests by
+stage with the `survival` and `ggplot2` packages. It reads the committed files in
+`Clean/`, prints the table below and saves `R/km_curves.png`. Run it from the top
+folder of the repository:
+
+```bash
+Rscript -e "install.packages(c('survival', 'ggplot2'), repos = 'https://cloud.r-project.org')"
+Rscript R/km_curves.R
+```
+
+| Cohort | Patients | Median KM survival | Patients with stage | Log-rank p for stage |
+| --- | ---: | ---: | ---: | ---: |
+| COAD (colon) | 437 | 2,821 days | 426 | 1.3e-12 |
+| READ (rectum) | 161 | 1,741 days | 153 | 7.6e-4 |
+| STAD (stomach) | 412 | 881 days | 396 | 5.9e-6 |
+
+These match the Python results in `Notebooks/Thesis.ipynb`. Patients with no
+recorded stage are left out of the stage tests only.
+
+![Kaplan-Meier curves by cancer](R/km_curves.png)
 
 ## Analysis outline
 
